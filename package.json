@@ -4,9 +4,15 @@
   "private": true,
   "description": "A responsive weather dashboard with an interactive Leaflet map.",
   "scripts": {
-    "start": "python3 -m http.server 5500"
+    "start": "vite --host 0.0.0.0",
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
     "leaflet": "1.9.4"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
   }
 }

@@ -15,13 +15,15 @@ A responsive vanilla HTML/CSS/JavaScript weather dashboard powered by Open-Meteo
 ## Run locally
 1. Extract the ZIP.
 2. Open the folder in VS Code.
-3. Install dependencies and start a local server:
+3. Install dependencies and start the development server:
    - `npm install`
-   - VS Code Live Server extension, or
-   - `npm start` (or `python3 -m http.server 5500`)
-4. Visit `http://localhost:5500`.
+   - `npm run dev`
+4. Visit the local URL printed by Vite.
 
-You can also open `index.html` directly, but a local server is more reliable.
+## Deploy
+Run `npm run build` and publish the generated `dist/` directory. Leaflet is bundled with the site, so the deployed map does not depend on a Leaflet CDN or the ignored `node_modules/` folder.
+
+Use the Vite server rather than opening `index.html` as a `file://` URL; it resolves the installed Leaflet modules.
 
 ## Free APIs used
 - Forecast + current weather: https://open-meteo.com/en/docs

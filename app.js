@@ -1,3 +1,6 @@
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+
 const $ = (id) => document.getElementById(id);
 const state = { unit: "C", place: { name: "Varanasi", country: "India", latitude: 25.3176, longitude: 82.9739 }, forecast: null, air: null, map: null, marker: null, mapTilesLoaded: false, mapTileErrors: 0, mapTileSuccesses: 0, mapTileTimer: null, layer: "temp", suggestions: [], timer: null };
 const WEATHER = {
@@ -89,21 +92,80 @@ function updateMapStatus(){
  const condition=state.forecast?` · ${weatherInfo(state.forecast.current.weather_code)[0]}`:"";
  setText("map-status",`Showing ${state.place.name}${condition}`);
 }
-function initMap(){
- const container=$("weather-map");
- if(!window.L){container.textContent="Map library could not load. Check your connection and reload.";setText("map-status","Map unavailable.");return}
- state.map=L.map(container,{scrollWheelZoom:true,zoomControl:true,dragging:true,touchZoom:true}).setView([state.place.latitude,state.place.longitude],9);
- const tiles=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>'});
- tiles.on("loading",()=>{clearTimeout(state.mapTileTimer);state.mapTilesLoaded=false;state.mapTileErrors=0;state.mapTileSuccesses=0;state.mapTileTimer=setTimeout(()=>{state.mapTilesLoaded=state.mapTileSuccesses>0;if(!state.mapTilesLoaded)state.mapTileErrors+=1;updateMapStatus()},12000);updateMapStatus()});
- tiles.on("tileload",()=>{state.mapTileSuccesses+=1});
- tiles.on("tileerror",()=>{state.mapTileErrors+=1;updateMapStatus()});
- tiles.on("load",()=>{clearTimeout(state.mapTileTimer);state.mapTilesLoaded=state.mapTileSuccesses>0;updateMapStatus()});
- tiles.addTo(state.map);
- state.marker=L.marker([state.place.latitude,state.place.longitude]).addTo(state.map).bindPopup(`<b>${state.place.name}</b>`);
- updateMap(true);
- let resizeTimer;
- window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>state.map?.invalidateSize(),120)});
- requestAnimationFrame(()=>state.map.invalidateSize());
+function initMap() {
+    const mapContainer = $("weather-map");
+
+    if (typeof L === "undefined") {
+        console.error("Leaflet library failed to load.");
+
+        mapContainer.innerHTML = `
+            <div style="
+                padding: 40px;
+                text-align: center;
+                color: #64748b;
+            ">
+                <h3>Map unavailable</h3>
+                <p>Leaflet JavaScript could not be loaded.</p>
+                <button onclick="location.reload()">
+                    Retry
+                </button>
+            </div>
+        `;
+
+        return;
+    }
+
+    console.log("Leaflet loaded successfully:", L.version);
+
+    state.map = L.map("weather-map", {
+        scrollWheelZoom: false,
+        zoomControl: true
+    }).setView(
+        [state.place.latitude, state.place.longitude],
+        9
+    );
+
+    const tiles = L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom: 19,
+            attribution:
+                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }
+    );
+
+    tiles.on("loading", () => {
+        clearTimeout(state.mapTileTimer);
+        state.mapTilesLoaded = false;
+        state.mapTileErrors = 0;
+        state.mapTileSuccesses = 0;
+        state.mapTileTimer = setTimeout(() => {
+            state.mapTilesLoaded = state.mapTileSuccesses > 0;
+            if (!state.mapTilesLoaded) state.mapTileErrors += 1;
+            updateMapStatus();
+        }, 12000);
+        updateMapStatus();
+    });
+    tiles.on("tileload", () => {
+        state.mapTileSuccesses += 1;
+    });
+    tiles.on("tileerror", () => {
+        state.mapTileErrors += 1;
+        updateMapStatus();
+    });
+    tiles.on("load", () => {
+        clearTimeout(state.mapTileTimer);
+        state.mapTilesLoaded = state.mapTileSuccesses > 0;
+        updateMapStatus();
+    });
+    tiles.addTo(state.map);
+
+    state.marker = L.marker([
+        state.place.latitude,
+        state.place.longitude
+    ])
+    .addTo(state.map)
+    .bindPopup("Selected location");
 }
 async function loadPopular(){
  const cities=[["London","United Kingdom",51.5072,-.1276],["Tokyo","Japan",35.6762,139.6503],["New York","United States",40.7128,-74.006],["Dubai","United Arab Emirates",25.2048,55.2708]];
