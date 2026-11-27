@@ -1,0 +1,12 @@
+{
+  "name": "skycast-weather",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A responsive weather dashboard with an interactive Leaflet map.",
+  "scripts": {
+    "start": "python3 -m http.server 5500"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4"
+  }
+}

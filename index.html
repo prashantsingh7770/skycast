@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1830" />
+  <meta name="description" content="Skycast — a beautiful, real-time weather forecast." />
+  <title>Skycast — Weather, beautifully clear</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./node_modules/leaflet/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Skycast home"><span class="brand-mark">✳</span><span>skycast<span class="brand-dot">.</span></span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="active" href="#today">Today</a><a href="#forecast">Forecast</a><a href="#map-section">Weather map</a><a href="#air">Air quality</a>
+    </nav>
+    <div class="header-actions">
+      <form class="search-wrap" id="search-form" role="search">
+        <span class="search-icon">⌕</span><input id="city-search" type="search" placeholder="Search a city..." autocomplete="off" aria-label="Search city">
+        <button class="search-submit" aria-label="Search">↵</button>
+        <div id="suggestions" class="suggestions" role="listbox"></div>
+      </form>
+      <div class="unit-toggle" aria-label="Temperature unit"><button data-unit="C" class="selected">°C</button><button data-unit="F">°F</button></div>
+      <button id="theme-toggle" class="icon-button" aria-label="Toggle theme" title="Toggle theme">☾</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero glass" id="today">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> LIVE WEATHER <span class="eyebrow-line"></span><span id="local-time">--:--</span></div>
+        <div class="location-line"><div><h1 id="city-name">Varanasi</h1><p id="country-name">India · Local forecast</p></div><span class="location-pin">⌖</span></div>
+        <div class="temperature-line"><span id="current-temp">--</span><span class="degree">°</span><span class="unit-letter">C</span></div>
+        <h2 id="condition">Loading the sky...</h2>
+        <p id="weather-summary" class="hero-description">Getting the latest conditions for your location.</p>
+        <div class="hero-meta">
+          <span>Feels like <strong id="feels-like">--°</strong></span><i></i>
+          <span>H: <strong id="today-high">--°</strong></span><i></i>
+          <span>L: <strong id="today-low">--°</strong></span>
+        </div>
+        <div class="hero-note"><span class="note-icon">✦</span><span id="daily-insight">A fresh look at the weather, wherever you are.</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun-halo"></div><div class="sun"></div>
+        <div class="cloud cloud-back"></div><div class="cloud cloud-front"></div>
+        <div class="art-spark spark-a">✦</div><div class="art-spark spark-b">·</div><div class="art-spark spark-c">✧</div>
+        <div class="art-caption"><span class="art-caption-dot"></span><span id="art-caption">A little more sunshine</span></div>
+      </div>
+    </section>
+
+    <section class="section-block" id="forecast">
+      <div class="section-heading"><div><p class="section-kicker">THE NEXT 24 HOURS</p><h2>Hour by hour<span class="heading-period">.</span></h2></div><span class="section-aside" id="hourly-subtitle">Your day, at a glance</span></div>
+      <div class="hourly-track" id="hourly-list"><div class="loading-line">Loading hourly forecast…</div></div>
+    </section>
+
+    <section class="content-grid">
+      <div class="panel weekly-panel">
+        <div class="panel-heading"><div><p class="section-kicker">PLAN AHEAD</p><h2>7-day forecast<span class="heading-period">.</span></h2></div><span class="tiny-label">THIS WEEK</span></div>
+        <div id="daily-list" class="daily-list"><div class="loading-line">Loading the week…</div></div>
+      </div>
+      <div class="panel stats-panel">
+        <div class="panel-heading"><div><p class="section-kicker">THE DETAILS</p><h2>Weather insights<span class="heading-period">.</span></h2></div></div>
+        <div class="stats-grid" id="stats-grid">
+          <article class="stat-card"><span class="stat-icon">◌</span><span class="stat-label">Humidity</span><strong id="humidity">--%</strong><div class="meter"><span id="humidity-meter"></span></div><small>Relative humidity</small></article>
+          <article class="stat-card"><span class="stat-icon">〰</span><span class="stat-label">Wind</span><strong id="wind">-- <em>km/h</em></strong><small id="wind-direction">--</small></article>
+          <article class="stat-card"><span class="stat-icon">☼</span><span class="stat-label">UV index</span><strong id="uv">--</strong><small id="uv-label">Current exposure</small></article>
+          <article class="stat-card"><span class="stat-icon">◉</span><span class="stat-label">Visibility</span><strong id="visibility">-- <em>km</em></strong><small>Clear-sky distance</small></article>
+          <article class="stat-card"><span class="stat-icon">⌁</span><span class="stat-label">Pressure</span><strong id="pressure">-- <em>hPa</em></strong><small>Atmospheric pressure</small></article>
+          <article class="stat-card"><span class="stat-icon">◷</span><span class="stat-label">Sunrise / sunset</span><strong id="sunrise">--:--</strong><small id="sunset">Sunset --:--</small></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block map-section" id="map-section">
+      <div class="section-heading"><div><p class="section-kicker">EXPLORE THE CONDITIONS</p><h2>Weather around you<span class="heading-period">.</span></h2></div><span class="section-aside">Explore your location</span></div>
+      <div class="map-card glass">
+        <div class="map-toolbar"><div><strong>Live location map</strong><small>OpenStreetMap · Current conditions</small></div><div class="layer-switch" role="group" aria-label="Map marker data"><button class="layer-btn selected" data-layer="temp" type="button">Temperature</button><button class="layer-btn" data-layer="rain" type="button">Rain</button><button class="layer-btn" data-layer="wind" type="button">Wind</button></div></div>
+        <div id="weather-map" role="application" aria-label="Interactive map showing selected city"></div>
+        <div class="map-legend"><span class="legend-dot"></span><span id="map-status">Current conditions at your selected location</span></div>
+      </div>
+    </section>
+
+    <section class="content-grid lower-grid">
+      <div class="panel air-panel" id="air">
+        <div class="panel-heading"><div><p class="section-kicker">BREATHE EASY</p><h2>Air quality<span class="heading-period">.</span></h2></div><span class="aqi-pill" id="aqi-pill">--</span></div>
+        <div class="air-score"><div class="aqi-number" id="aqi-number">--</div><div><strong id="aqi-category">Checking the air</strong><p id="aqi-advice">Air quality information will appear here.</p></div></div>
+        <div class="aqi-scale"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="pollutants"><div><small>PM2.5</small><strong id="pm25">-- <em>μg/m³</em></strong></div><div><small>PM10</small><strong id="pm10">-- <em>μg/m³</em></strong></div><div><small>Ozone</small><strong id="ozone">-- <em>μg/m³</em></strong></div></div>
+      </div>
+      <div class="panel cities-panel">
+        <div class="panel-heading"><div><p class="section-kicker">A WORLD OF WEATHER</p><h2>Popular cities<span class="heading-period">.</span></h2></div></div>
+        <div id="popular-cities" class="city-list"><div class="loading-line">Loading cities…</div></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Made by Tech Fuzail</p>
+    </footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./node_modules/leaflet/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
